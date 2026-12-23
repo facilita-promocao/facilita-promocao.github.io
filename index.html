@@ -47,9 +47,6 @@ p{margin:0}
 .relogio span{font-size:12px;color:var(--suave)}
 .economia{grid-column:2;font-size:14px;font-weight:700;background:var(--amarelo);color:#2a1d00;border-radius:8px;padding:4px 8px;justify-self:start;opacity:1!important}
 .ultimas{display:inline-block;font-size:12px;font-weight:700;color:#2a1d00;background:var(--amarelo);padding:1px 8px;border-radius:999px;align-self:flex-start}
-.bonus{margin:10px 0 0;background:var(--amarelo);color:#2a1d00;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.4}
-.bonus b{font-family:var(--f-titulo)}
-.bonus[hidden]{display:none}
 .nome .peso{font-weight:400;font-size:13px;opacity:.75;white-space:nowrap}
 .oferta{background:var(--roxo);color:var(--sobre-roxo);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
 .oferta .grande{font-family:var(--f-titulo);font-size:44px;font-weight:800;line-height:1;grid-row:span 2}
@@ -120,12 +117,11 @@ textarea{resize:vertical;min-height:60px}
   </section>
 
   <section class="oferta" aria-label="Oferta">
-    <span class="grande">10+3</span>
-    <b>Leve 13 por R$ 199</b>
-    <span>A cada 10 marmitas, mais 3 de cortesia do chef. Entrega grátis no prédio.</span>
-    <span class="economia">Avulsas, as 13 custariam R$ 323,70. No kit você economiza R$ 124,70 e cada uma sai por R$ 15,31.</span>
+    <span class="grande">13</span>
+    <b>Kit com 13 marmitas por R$ 199</b>
+    <span id="oferta-txt">Você escolhe 10 e as outras 3 são Picadinho. Entrega grátis no prédio.</span>
   </section>
-  <p class="avulsa">Marmita avulsa: R$ 24,90. Pode pedir qualquer quantidade. Pedidos até segunda, 28/12, às 12h, com entrega na terça, 29/12.</p>
+  <p class="avulsa">Cada pedido é de 1 kit. Quer mais de um kit? É só fazer outro pedido. Pedidos até segunda, 28/12, às 12h, com entrega na terça, 29/12.</p>
 
   <div id="sabores"></div>
 
@@ -174,18 +170,16 @@ const CONFIG = {
   pixChave: "69.584.995/0001-81",
   pixCopia: "69584995000181",
   pixNome: "No seu banco, o Pix aparece no nome de S L A Food Vila Velha.",
-  preco: 24.9,
-  precoKit: 199, // cada 10 marmitas saem por R$ 199 (mais 3 de cortesia); o que passar de 10 é avulsa
+  // só kit, 1 por pedido: a pessoa escolhe 10 e ganha 3 de cortesia, R$ 199
+  precoKit: 199,
   cada: 10, ganha: 3,
-  // bônus de abertura: 10 primeiros kits pagos ganham +2 Picadinho por kit. Para desligar: ativo: false
-  bonus: {ativo: false, extra: 2, sabor: "Picadinho de carne"},
   saldoEm: "Saldo atualizado em 23/12.",
   entregas: [
     {rotulo: "Terça, 29/12", limite: "2026-12-28T12:00:00-03:00", limiteTxt: "pedidos até segunda, 28/12, 12h"}
   ],
-  // cortesia: Picadinho; abaixo de 10, sai o sabor de maior saldo
+  // cortesia: Picadinho enquanto houver saldo; se acabar, sai o sabor de maior saldo
   cortesia: ["Picadinho de carne"],
-  minCortesia: 10,
+  minCortesia: 1,
   // [nome, foto, saldo]: soma das duas lojas, já sem a reserva do iFood; sabor com 0 sai da lista
   grupos: [
     {nome: "Tradicionais", peso: "300 g", itens: [
@@ -213,6 +207,9 @@ const POR = Object.fromEntries(ITENS.map(i => [i.n, i]));
 const qtd = {};
 
 $("t-total").textContent = ITENS.reduce((a, i) => a + i.tot, 0);
+// se o saldo do Picadinho não cobrir as 3, a frase deixa de prometer Picadinho
+if (!CONFIG.cortesia.some(n => POR[n] && POR[n].tot >= CONFIG.ganha))
+  $("oferta-txt").textContent = "Você escolhe 10 e as outras 3 são cortesia do chef. Entrega grátis no prédio.";
 
 // Sabores
 $("sabores").innerHTML = CONFIG.grupos.map((g, gi) => `<section class="grupo" style="margin-bottom:22px" aria-labelledby="g${gi}">
@@ -253,11 +250,17 @@ function divide(pedido) {
 $("sabores").addEventListener("click", e => {
   const b = e.target.closest("button[data-d]"); if (!b) return;
   const el = b.closest(".item"), n = el.dataset.nome, max = POR[n].tot;
-  qtd[n] = Math.max(0, Math.min(max, (qtd[n] || 0) + +b.dataset.d));
+  const outros = Object.entries(qtd).reduce((a, [k, q]) => a + (k === n ? 0 : q), 0);
+  qtd[n] = Math.max(0, Math.min(max, CONFIG.cada - outros, (qtd[n] || 0) + +b.dataset.d));
   el.querySelector("output").textContent = qtd[n];
   el.querySelector('[data-d="-1"]').disabled = qtd[n] === 0;
-  el.querySelector('[data-d="1"]').disabled = qtd[n] >= max;
   el.classList.toggle("tem", qtd[n] > 0);
+  // um kit por pedido: com 10 escolhidas, todos os + travam
+  const total = Object.values(qtd).reduce((a, q) => a + q, 0);
+  document.querySelectorAll("#sabores .item").forEach(it => {
+    const k = it.dataset.nome;
+    it.querySelector('[data-d="1"]').disabled = (qtd[k] || 0) >= POR[k].tot || total >= CONFIG.cada;
+  });
   atualiza();
 });
 
@@ -305,56 +308,45 @@ function faltando() {
 function linhas(obj) {
   return Object.entries(obj || {}).map(([n, q]) => `• ${q}x ${n}`);
 }
-function bonusTxt(d) {
-  const kits = Math.floor(d.total / CONFIG.cada);
-  if (!CONFIG.bonus.ativo || !kits) return "";
-  const n = kits * CONFIG.bonus.extra;
-  return `se estiver entre os 10 primeiros kits pagos, ganha mais ${n} ${CONFIG.bonus.sabor}`;
-}
 function atualiza() {
   const pedido = Object.fromEntries(Object.entries(qtd).filter(([, q]) => q > 0));
   const d = divide(pedido);
-  const preco = n => Math.floor(n / CONFIG.cada) * CONFIG.precoKit + (n % CONFIG.cada) * CONFIG.preco;
-  const valor = preco(d.total);
-  $("r-qtd").textContent = d.total
-    ? `${d.total} ${d.total > 1 ? "marmitas" : "marmita"}${d.brindes ? ` + ${d.brindes} de cortesia` : ""}`
-    : "Nenhuma marmita escolhida";
-  $("r-total").textContent = brl(valor);
-  $("pix-valor").textContent = brl(valor);
+  const kits = Math.floor(d.total / CONFIG.cada);
+  const fechado = d.total === CONFIG.cada;
+  const faltam = CONFIG.cada - (d.total % CONFIG.cada);
+  const valor = kits * CONFIG.precoKit;
+  const kitTxt = `${kits} ${kits > 1 ? "kits" : "kit"}: ${kits * (CONFIG.cada + CONFIG.ganha)} marmitas`;
+  $("r-qtd").textContent = !d.total ? "Nenhuma marmita escolhida"
+    : fechado ? kitTxt : `${d.total} de ${d.total + faltam} escolhidas`;
+  $("r-total").textContent = fechado ? brl(valor) : "";
+  $("pix-valor").textContent = brl(CONFIG.precoKit);
 
   const falta = faltando();
   const el = $("r-dica");
-  const r = CONFIG.cada - (d.total % CONFIG.cada), fechado = d.total + r;
-  const kit = d.total && r !== CONFIG.cada && preco(fechado) <= valor
-    ? `Com mais ${r} você completa ${fechado} e paga ${brl(preco(fechado))} em vez de ${brl(valor)}, e ainda ganha ${Math.floor(fechado / CONFIG.cada) * CONFIG.ganha} de cortesia.` : "";
-  if (!d.total) { el.textContent = "Escolha os sabores para montar o pedido."; el.classList.remove("falta"); }
-  else if (falta.length) { el.textContent = "Falta preencher: " + falta.map(f => f[1]).join(" e ") + "." + (kit ? " " + kit : ""); el.classList.add("falta"); }
-  else {
-    el.textContent = kit || ((r === CONFIG.cada && d.brindes ? `Você ganhou ${d.brindes} de cortesia.` : `Com mais ${r} você ganha mais ${CONFIG.ganha} de cortesia.`)
-      + (bonusTxt(d) ? ` S${bonusTxt(d).slice(1)}.` : ""));
-    el.classList.remove("falta");
-  }
+  if (!d.total) { el.textContent = "Escolha 10 sabores para montar o kit."; el.classList.remove("falta"); }
+  else if (!fechado) { el.textContent = `${faltam === 1 ? "Falta" : "Faltam"} ${faltam} para fechar o kit.`; el.classList.remove("falta"); }
+  else if (falta.length) { el.textContent = "Falta preencher: " + falta.map(f => f[1]).join(" e ") + "."; el.classList.add("falta"); }
+  else { el.textContent = "Kit fechado. Quer mais de um kit? É só fazer outro pedido."; el.classList.remove("falta"); }
 
-  const ok = d.total > 0 && !falta.length;
+  const ok = fechado && !falta.length;
   $("enviar").classList.toggle("apagado", !ok);
-  if (!d.total) { $("enviar").href = "#"; msg = ""; return; }
+  if (!fechado) { $("enviar").href = "#"; msg = ""; return; }
   const obs = $("f-obs").value.trim();
-  const blocos = [...linhas(d.pedido), ""];
   const c = linhas(d.cort);
-  if (c.length) blocos.push("Cortesia do chef:", ...c, "");
   msg = ["*PEDIDO FACILITÁ*",
     `Nome: ${$("f-nome").value.trim()}`,
     `Endereço: ${$("f-end").value.trim()}`,
     `Entrega: ${$("f-entrega").value}`, "",
-    `${d.total} ${d.total > 1 ? "marmitas" : "marmita"}${d.brindes ? ` + ${d.brindes} de cortesia` : ""}`, "",
-    ...blocos,
-    ...(bonusTxt(d) ? [`Bônus de abertura: ${bonusTxt(d)} (pela ordem do comprovante).`, ""] : []),
+    `${kitTxt}, ${brl(valor)}`, "",
+    `Escolhidas (${d.total}):`, ...linhas(d.pedido), "",
+    `Cortesia (${d.brindes}):`, ...c, "",
     `Total: ${brl(valor)} no Pix`, obs ? `Obs.: ${obs}` : null,
     "Segue o comprovante do Pix."].filter(l => l !== null).join("\n");
   $("enviar").href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
 }
 $("enviar").addEventListener("click", e => {
-  const tem = Object.values(qtd).some(q => q > 0);
+  const total = Object.values(qtd).reduce((a, b) => a + b, 0);
+  const tem = total === CONFIG.cada;
   const falta = faltando();
   if (!tem || falta.length) {
     e.preventDefault();
