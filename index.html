@@ -47,6 +47,9 @@ p{margin:0}
 .relogio span{font-size:12px;color:var(--suave)}
 .economia{grid-column:2;font-size:14px;font-weight:700;background:var(--amarelo);color:#2a1d00;border-radius:8px;padding:4px 8px;justify-self:start;opacity:1!important}
 .ultimas{display:inline-block;font-size:12px;font-weight:700;color:#2a1d00;background:var(--amarelo);padding:1px 8px;border-radius:999px;align-self:flex-start}
+.bonus{margin:10px 0 0;background:var(--amarelo);color:#2a1d00;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.4}
+.bonus b{font-family:var(--f-titulo)}
+.bonus[hidden]{display:none}
 .oferta{background:var(--roxo);color:var(--sobre-roxo);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
 .oferta .grande{font-family:var(--f-titulo);font-size:44px;font-weight:800;line-height:1;grid-row:span 2}
 .oferta b{font-family:var(--f-titulo);font-size:20px}
@@ -121,6 +124,7 @@ textarea{resize:vertical;min-height:60px}
     <span>A cada 10 marmitas, mais 3 de cortesia do chef. Entrega grátis no prédio.</span>
     <span class="economia">Avulsas, as 13 custariam R$ 323,70. No kit você economiza R$ 74,70 e cada uma sai por R$ 19,15.</span>
   </section>
+  <p class="bonus" id="bonus" hidden><b>Bônus de abertura:</b> os 10 primeiros kits pagos levam 15 marmitas por R$ 249, com 5 Picadinho de cortesia em vez de 3. Cada uma sai por R$ 16,60. Vale a ordem dos comprovantes do Pix.</p>
   <p class="avulsa">Marmita avulsa: R$ 24,90. Pode pedir qualquer quantidade. Pedidos até segunda, 28/12, às 12h, com entrega na terça, 29/12.</p>
 
   <div id="sabores"></div>
@@ -172,6 +176,8 @@ const CONFIG = {
   pixNome: "No seu banco, o Pix aparece no nome de S L A Food Vila Velha.",
   preco: 24.9,
   cada: 10, ganha: 3,
+  // bônus de abertura: 10 primeiros kits pagos ganham +2 Picadinho por kit. Para desligar: ativo: false
+  bonus: {ativo: true, extra: 2, sabor: "Picadinho de carne"},
   saldoEm: "Saldo atualizado em 23/12.",
   entregas: [
     {rotulo: "Terça, 29/12", limite: "2026-12-28T12:00:00-03:00", limiteTxt: "pedidos até segunda, 28/12, 12h"}
@@ -277,6 +283,7 @@ $("f-entrega").innerHTML = abertas.length
   : `<option value="A combinar">A combinar pelo WhatsApp</option>`;
 
 // Pix
+$("bonus").hidden = !CONFIG.bonus.ativo;
 $("pix-chave").textContent = CONFIG.pixChave;
 $("pix-nome").textContent = CONFIG.pixNome;
 $("atualizado").textContent = CONFIG.saldoEm + " Os sabores mostram quantas restam. Se um sabor acabar antes do seu pedido, avisamos pelo WhatsApp para trocar.";
@@ -298,6 +305,12 @@ function faltando() {
 function linhas(obj) {
   return Object.entries(obj || {}).map(([n, q]) => `• ${q}x ${n}`);
 }
+function bonusTxt(d) {
+  const kits = Math.floor(d.total / CONFIG.cada);
+  if (!CONFIG.bonus.ativo || !kits) return "";
+  const n = kits * CONFIG.bonus.extra;
+  return `se estiver entre os 10 primeiros kits pagos, ganha mais ${n} ${CONFIG.bonus.sabor}`;
+}
 function atualiza() {
   const pedido = Object.fromEntries(Object.entries(qtd).filter(([, q]) => q > 0));
   const d = divide(pedido);
@@ -314,7 +327,8 @@ function atualiza() {
   else if (falta.length) { el.textContent = "Falta preencher: " + falta.map(f => f[1]).join(" e ") + "."; el.classList.add("falta"); }
   else {
     const r = CONFIG.cada - (d.total % CONFIG.cada);
-    el.textContent = r === CONFIG.cada && d.brindes ? `Você ganhou ${d.brindes} de cortesia.` : `Com mais ${r} você ganha mais ${CONFIG.ganha} de cortesia.`;
+    el.textContent = (r === CONFIG.cada && d.brindes ? `Você ganhou ${d.brindes} de cortesia.` : `Com mais ${r} você ganha mais ${CONFIG.ganha} de cortesia.`)
+      + (bonusTxt(d) ? ` S${bonusTxt(d).slice(1)}.` : "");
     el.classList.remove("falta");
   }
 
@@ -331,6 +345,7 @@ function atualiza() {
     `Entrega: ${$("f-entrega").value}`, "",
     `${d.total} ${d.total > 1 ? "marmitas" : "marmita"}${d.brindes ? ` + ${d.brindes} de cortesia` : ""}`, "",
     ...blocos,
+    ...(bonusTxt(d) ? [`Bônus de abertura: ${bonusTxt(d)} (pela ordem do comprovante).`, ""] : []),
     `Total: ${brl(valor)} no Pix`, obs ? `Obs.: ${obs}` : null,
     "Segue o comprovante do Pix."].filter(l => l !== null).join("\n");
   $("enviar").href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
