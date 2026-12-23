@@ -38,6 +38,15 @@ p{margin:0}
 .topo{display:flex;flex-direction:column;gap:8px}
 .selo{align-self:flex-start;background:var(--amarelo);color:#2a1d00;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
 .sub{color:var(--suave)}
+.contagem{background:var(--alerta-fundo);border:1px solid var(--amarelo);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.contagem[hidden]{display:none}
+.contagem p{font-weight:600;color:var(--texto)}
+.relogio{display:flex;gap:8px}
+.relogio div{flex:1;background:var(--cartao);border-radius:10px;padding:6px 4px;text-align:center}
+.relogio b{display:block;font-family:var(--f-titulo);font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--roxo)}
+.relogio span{font-size:12px;color:var(--suave)}
+.economia{grid-column:2;font-size:14px;font-weight:700;background:var(--amarelo);color:#2a1d00;border-radius:8px;padding:4px 8px;justify-self:start;opacity:1!important}
+.ultimas{display:inline-block;font-size:12px;font-weight:700;color:#2a1d00;background:var(--amarelo);padding:1px 8px;border-radius:999px;align-self:flex-start}
 .oferta{background:var(--roxo);color:var(--sobre-roxo);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
 .oferta .grande{font-family:var(--f-titulo);font-size:44px;font-weight:800;line-height:1;grid-row:span 2}
 .oferta b{font-family:var(--f-titulo);font-size:20px}
@@ -91,15 +100,26 @@ textarea{resize:vertical;min-height:60px}
 <body>
 <main>
   <header class="topo">
-    <span class="selo">Lote único</span>
-    <h1>Marmitas Facilitá em condição especial</h1>
+    <span class="selo">Condição especial enquanto durar o estoque</span>
+    <h1>Marmitas Facilitá: lote único</h1>
     <p class="sub">São <strong id="t-total">0</strong> marmitas neste lote, e ele não se repete. Comida caseira ultracongelada, em porções individuais, pronta em minutos no micro-ondas.</p>
   </header>
+
+  <section class="contagem" id="contagem" aria-label="Prazo dos pedidos" hidden>
+    <p>Os pedidos fecham na segunda, 28/12, às 12h. Faltam:</p>
+    <div class="relogio" role="timer" aria-live="off">
+      <div><b id="c-d">0</b><span>dias</span></div>
+      <div><b id="c-h">00</b><span>horas</span></div>
+      <div><b id="c-m">00</b><span>min</span></div>
+      <div><b id="c-s">00</b><span>seg</span></div>
+    </div>
+  </section>
 
   <section class="oferta" aria-label="Oferta">
     <span class="grande">10+3</span>
     <b>Leve 13 por R$ 249</b>
     <span>A cada 10 marmitas, mais 3 de cortesia do chef. Entrega grátis no prédio.</span>
+    <span class="economia">Avulsas, as 13 custariam R$ 323,70. No kit você economiza R$ 74,70 e cada uma sai por R$ 19,15.</span>
   </section>
   <p class="avulsa">Marmita avulsa: R$ 24,90. Pode pedir qualquer quantidade. Pedidos até segunda, 28/12, às 12h, com entrega na terça, 29/12.</p>
 
@@ -192,8 +212,9 @@ $("sabores").innerHTML = CONFIG.grupos.map((g, gi) => `<section class="grupo" st
     <div class="grupo-cab"><h2 id="g${gi}">${esc(g.nome)}</h2><small>porção de ${esc(g.peso)}</small></div>
     <div class="lista">${g.itens.map(([n]) => {
       const it = POR[n], fora = it.tot <= 0;
+      const selo = it.tot === 1 ? `<span class="ultimas">Última unidade</span>` : it.tot <= 12 ? `<span class="ultimas">Últimas unidades</span>` : "";
       const saldo = fora ? `<span class="esg">Esgotado</span>` :
-        `<span class="saldo${it.tot < 10 ? " pouco" : ""}">${it.tot === 1 ? "Resta 1" : "Restam " + it.tot}</span>`;
+        `${selo}<span class="saldo${it.tot < 10 ? " pouco" : ""}">${it.tot === 1 ? "Resta 1" : "Restam " + it.tot}</span>`;
       return `<div class="item${fora ? " esgotado" : ""}" data-nome="${esc(n)}">
         <img class="foto" src="img/${it.f}.jpg" alt="" width="76" height="76" loading="lazy">
         <span class="info"><span class="nome">${esc(n.replace("Fit · ", ""))}</span>${saldo}</span>
@@ -232,6 +253,21 @@ $("sabores").addEventListener("click", e => {
   el.classList.toggle("tem", qtd[n] > 0);
   atualiza();
 });
+
+// Contagem até o fechamento dos pedidos (horário de Brasília); some depois do prazo
+const FECHA = new Date("2026-12-28T12:00:00-03:00").getTime();
+function contagem() {
+  const falta = FECHA - Date.now();
+  if (falta <= 0) { $("contagem").hidden = true; clearInterval(window.__cont); return; }
+  $("contagem").hidden = false;
+  const s = Math.floor(falta / 1000), p = n => String(n).padStart(2, "0");
+  $("c-d").textContent = Math.floor(s / 86400);
+  $("c-h").textContent = p(Math.floor(s % 86400 / 3600));
+  $("c-m").textContent = p(Math.floor(s % 3600 / 60));
+  $("c-s").textContent = p(s % 60);
+}
+contagem();
+window.__cont = setInterval(contagem, 1000);
 
 // Entregas ainda abertas
 const agora = new Date();
