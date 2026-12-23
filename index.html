@@ -4,12 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cardápio Facilitá</title>
-<meta name="claude:search" content="Cardápio de marmitas ultracongeladas Facilitá. A pessoa escolhe os sabores e as quantidades, vê o valor do kit e envia o pedido pronto pelo WhatsApp, com pagamento por Pix. Página de pedido para celular, em roxo e amarelo, com fotos dos pratos, lista de sabores e barra de total.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Plano: coluna única de celular; cabeçalho com a escada de preços, lista de sabores com contadores,
-   dados do pedido, e barra fixa embaixo com total e botão do WhatsApp. */
 :root{
   --fundo:#faf8fc; --cartao:#ffffff; --texto:#221a2e; --suave:#6b6178; --linha:#e6e0ee;
   --roxo:#5b2a86; --roxo-fundo:#f0e8f8; --amarelo:#f5b821; --verde:#1f7a4d; --alerta:#b45309; --alerta-fundo:#fdf0d9;
@@ -30,84 +27,91 @@
   --roxo:#b78be0; --roxo-fundo:#2c2140; --amarelo:#f5b821; --verde:#5fcf97; --alerta:#f3b45a; --alerta-fundo:#3a2b12;
   --sobre-roxo:#17121f;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--fundo);color:var(--texto);font-family:var(--f-texto);font-size:16px;line-height:1.45;padding-bottom:150px}
+body{margin:0;background:var(--fundo);color:var(--texto);font-family:var(--f-texto);font-size:16px;line-height:1.45;padding-bottom:170px;overflow-x:clip}
 main{max-width:560px;margin:0 auto;padding:20px 16px;display:flex;flex-direction:column;gap:22px}
 h1,h2{font-family:var(--f-titulo);text-wrap:balance;margin:0}
 h1{font-size:30px;line-height:1.05;font-weight:800;color:var(--roxo)}
 h2{font-size:19px;font-weight:600}
 p{margin:0}
 .topo{display:flex;flex-direction:column;gap:8px}
-.selo{align-self:flex-start;background:var(--amarelo);color:#2a1d00;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.selo{align-self:flex-start;background:var(--amarelo);color:#2a1d00;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
 .sub{color:var(--suave)}
-.precos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.preco{background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}
-.preco b{font-family:var(--f-titulo);font-size:17px}
-.preco span{font-size:15px;color:var(--suave);font-variant-numeric:tabular-nums}
-.preco em{font-style:normal;font-size:13px;color:var(--verde);font-weight:600;font-variant-numeric:tabular-nums}
-.preco.ativo{border-color:var(--roxo);background:var(--roxo-fundo)}
+.oferta{background:var(--roxo);color:var(--sobre-roxo);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.oferta .grande{font-family:var(--f-titulo);font-size:44px;font-weight:800;line-height:1;grid-row:span 2}
+.oferta b{font-family:var(--f-titulo);font-size:20px}
+.oferta span{font-size:14px;opacity:.9}
+.avulsa{font-size:14px;color:var(--suave)}
 .grupo{display:flex;flex-direction:column;gap:8px}
 .grupo-cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .grupo-cab small{color:var(--suave)}
 .lista{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;overflow:hidden}
-.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-top:1px solid var(--linha)}
+.item{display:flex;align-items:center;gap:12px;padding:8px 10px;border-top:1px solid var(--linha)}
 .item:first-child{border-top:0}
-.item .nome{font-weight:500;min-width:0;flex:1}
-.foto{width:84px;height:84px;border-radius:10px;object-fit:cover;flex:none;background:var(--linha)}
-.pouco{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:var(--alerta);background:var(--alerta-fundo);padding:1px 7px;border-radius:999px;white-space:nowrap}
+.info{flex:1;display:flex;flex-direction:column;gap:2px}
+.nome{font-weight:500}
+.saldo{font-size:13px;color:var(--suave)}
+.saldo.pouco{color:var(--alerta);font-weight:600}
+.item.esgotado .foto{filter:grayscale(1);opacity:.5}
+.item.esgotado .nome{color:var(--suave)}
+.esg{display:inline-block;font-size:12px;font-weight:700;color:var(--alerta);background:var(--alerta-fundo);padding:1px 8px;border-radius:999px;align-self:flex-start}
+.foto{width:76px;height:76px;border-radius:10px;object-fit:cover;flex:none;background:var(--linha)}
 .cont{display:flex;align-items:center;gap:4px;flex:none}
-.cont button{width:38px;height:38px;border-radius:50%;border:1px solid var(--linha);background:var(--fundo);color:var(--roxo);font-size:22px;line-height:1;font-weight:600;cursor:pointer;font-family:var(--f-texto)}
+.cont button{width:40px;height:40px;border-radius:50%;border:1px solid var(--linha);background:var(--fundo);color:var(--roxo);font-size:22px;line-height:1;font-weight:600;cursor:pointer;font-family:var(--f-texto)}
 .cont button:disabled{opacity:.35;cursor:default}
-.cont button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
-.cont output{width:26px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.cont button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,.btn-sec:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+.cont output{width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .item.tem{background:var(--roxo-fundo)}
-.campos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.campos{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .campo{display:flex;flex-direction:column;gap:4px}
-.campo.larga{grid-column:1/-1}
 label{font-size:13px;font-weight:600;color:var(--suave)}
-input,select,textarea{font:inherit;color:var(--texto);background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;width:100%}
+input,select,textarea{font:inherit;font-size:16px;color:var(--texto);background:var(--cartao);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;width:100%}
+input.erro{border-color:var(--alerta);box-shadow:0 0 0 2px var(--alerta-fundo)}
 textarea{resize:vertical;min-height:60px}
 .pix{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .pix ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .chave{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.chave code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--fundo);border:1px dashed var(--linha);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;flex:1;min-width:160px}
-.btn-sec{font:inherit;font-weight:600;border:1px solid var(--roxo);color:var(--roxo);background:transparent;border-radius:10px;padding:8px 12px;cursor:pointer}
+.chave code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;background:var(--fundo);border:1px dashed var(--linha);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;flex:1;min-width:160px}
+.btn-sec{font:inherit;font-weight:600;border:1px solid var(--roxo);color:var(--roxo);background:transparent;border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
 .rodape{font-size:13px;color:var(--suave)}
 .barra{position:fixed;left:0;right:0;bottom:0;background:var(--cartao);border-top:1px solid var(--linha);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
-.barra-in{max-width:560px;margin:0 auto;padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.barra-in{max-width:560px;margin:0 auto;padding:10px 16px 14px;display:flex;flex-direction:column;gap:6px}
 .resumo{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .resumo .qtd{font-weight:600}
 .resumo .total{white-space:nowrap;font-family:var(--f-titulo);font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
 .dica{font-size:13px;color:var(--verde);font-weight:600;min-height:18px}
 .dica.falta{color:var(--alerta)}
 .enviar{display:block;text-align:center;text-decoration:none;background:var(--roxo);color:var(--sobre-roxo);font-weight:700;font-size:17px;padding:13px;border-radius:12px}
-.enviar[aria-disabled="true"]{opacity:.45}
-@media (max-width:380px){h1{font-size:26px}}
+.enviar.apagado{opacity:.55}
+@media (max-width:380px){h1{font-size:26px}.oferta .grande{font-size:36px}}
 @media (prefers-reduced-motion:no-preference){.item{transition:background .15s}}
 </style>
 </head>
 <body>
 <main>
   <header class="topo">
-    <span class="selo">Condição especial do grupo</span>
-    <h1>Marmitas Facilitá</h1>
-    <p class="sub">Comida caseira ultracongelada, sem conservantes, em porções individuais. Escolha os sabores que quiser: todos têm o mesmo preço, e no kit de 10 cada marmita sai por R$ 19,90.</p>
+    <span class="selo">Lote único</span>
+    <h1>Marmitas Facilitá em condição especial</h1>
+    <p class="sub">São <strong id="t-total">0</strong> marmitas neste lote, e ele não se repete. Comida caseira ultracongelada, em porções individuais, pronta em minutos no micro-ondas.</p>
   </header>
 
-  <section aria-label="Preços">
-    <div class="precos" id="precos"></div>
+  <section class="oferta" aria-label="Oferta">
+    <span class="grande">10+3</span>
+    <b>Leve 13 por R$ 249</b>
+    <span>A cada 10 marmitas, mais 3 de cortesia do chef. Entrega grátis no prédio.</span>
   </section>
+  <p class="avulsa">Marmita avulsa: R$ 24,90. Pode pedir qualquer quantidade. Pedidos até segunda, 28/12, às 12h, com entrega na terça, 29/12.</p>
 
   <div id="sabores"></div>
 
   <section class="grupo" aria-labelledby="t-dados">
     <h2 id="t-dados">Seus dados</h2>
     <div class="campos">
-      <div class="campo larga"><label for="f-nome">Nome</label><input id="f-nome" autocomplete="name"></div>
-      <div class="campo larga"><label for="f-end">Endereço de entrega (condomínio, torre e apto, ou rua e número)</label><input id="f-end" autocomplete="street-address"></div>
-      <div class="campo larga"><label for="f-entrega">Entrega</label><select id="f-entrega"></select></div>
-      <div class="campo larga"><label for="f-obs">Observação (opcional)</label><textarea id="f-obs"></textarea></div>
+      <div class="campo"><label for="f-nome">Nome</label><input id="f-nome" autocomplete="name"></div>
+      <div class="campo"><label for="f-end">Endereço de entrega (prédio, torre e apto)</label><input id="f-end" autocomplete="street-address"></div>
+      <div class="campo"><label for="f-entrega">Entrega</label><select id="f-entrega"></select></div>
+      <div class="campo"><label for="f-obs">Observação (opcional)</label><textarea id="f-obs"></textarea></div>
     </div>
   </section>
 
@@ -117,7 +121,7 @@ textarea{resize:vertical;min-height:60px}
       <ol>
         <li>Faça o Pix de <strong id="pix-valor">R$ 0,00</strong> para a chave abaixo.</li>
         <li>Toque em <strong>Enviar pedido no WhatsApp</strong>.</li>
-        <li>Na conversa, anexe o comprovante do Pix. O pedido entra na entrega depois do comprovante.</li>
+        <li>Na conversa, anexe o comprovante do Pix. Sem o comprovante em 24 horas, as marmitas voltam para a lista.</li>
       </ol>
       <div class="chave">
         <code id="pix-chave"></code>
@@ -127,102 +131,105 @@ textarea{resize:vertical;min-height:60px}
     </div>
   </section>
 
-  <p class="rodape">Lote único. Os sabores saem da lista quando acabam. A entrega é combinada pelo WhatsApp.</p>
+  <p class="rodape" id="atualizado"></p>
 </main>
 
 <div class="barra" role="region" aria-label="Resumo do pedido">
   <div class="barra-in">
     <div class="resumo"><span class="qtd" id="r-qtd">Nenhuma marmita escolhida</span><span class="total" id="r-total">R$ 0,00</span></div>
     <div class="dica" id="r-dica" aria-live="polite"></div>
-    <a class="enviar" id="enviar" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido no WhatsApp</a>
+    <a class="enviar apagado" id="enviar" href="#" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a>
   </div>
 </div>
 
 <script>
-// ===== Configuração: trocar aqui =====
+{
+// ===== Configuração =====
 const CONFIG = {
-  whatsapp: "5512981214404",           // número da Roberta com DDI e DDD, só dígitos. Ex.: 5527999990000
-  pixChave: "",            // chave Pix
-  pixNome: "Roberta Olivia de Oliveira",            // nome que aparece no Pix
-  precos: {1: 24.9, 10: 199},
+  whatsapp: "5527997850265",
+  pixChave: "69.584.995/0001-81",
+  pixCopia: "69584995000181",
+  pixNome: "No seu banco, o Pix aparece no nome de S L A Food Vila Velha.",
+  preco: 24.9,
+  cada: 10, ganha: 3,
+  saldoEm: "Saldo atualizado em 23/12.",
   entregas: [
-    {rotulo: "Quinta, 17/12", limite: "2026-12-16T12:00:00-03:00", limiteTxt: "pedidos até quarta, 16/12, 12h"},
-    {rotulo: "Terça, 22/12", limite: "2026-12-21T21:00:00-03:00", limiteTxt: "pedidos até segunda, 21/12, 21h"},
-    {rotulo: "Terça, 29/12", limite: "2026-12-28T21:00:00-03:00", limiteTxt: "pedidos até segunda, 28/12, 21h"},
-    {rotulo: "Segunda, 04/01", limite: "2027-01-02T21:00:00-03:00", limiteTxt: "pedidos até sábado, 02/01, 21h"}
+    {rotulo: "Terça, 29/12", limite: "2026-12-28T12:00:00-03:00", limiteTxt: "pedidos até segunda, 28/12, 12h"}
   ],
-  // saldo = unidades disponíveis; sabor com saldo 0 não aparece
+  // cortesia: Picadinho; abaixo de 10, sai o sabor de maior saldo
+  cortesia: ["Picadinho de carne"],
+  minCortesia: 10,
+  // [nome, foto, saldo]: soma das duas lojas, já sem a reserva do iFood; sabor com 0 sai da lista
   grupos: [
     {nome: "Tradicionais", peso: "300 g", itens: [
-      ["Strogonoff de frango", 48, "G01"], ["Strogonoff de carne", 55, "G02"], ["Parmegiana de frango", 56, "G03"], ["Parmegiana de carne", 30, "G04"],
-      ["Carne desfiada com abóbora", 38, "G10"], ["Filé mignon suíno ao molho roti", 30, "G09"], ["Picadinho de carne", 53, "G05"],
-      ["Almôndegas ao sugo com purê", 16, "G08"], ["Panqueca de frango", 34, "G07"], ["Panqueca de carne", 37, "G06"]]},
+      ["Strogonoff de frango", "G01", 41], ["Strogonoff de carne", "G02", 7],
+      ["Parmegiana de frango", "G03", 24], ["Parmegiana de carne", "G04", 29],
+      ["Picadinho de carne", "G05", 79], ["Panqueca de frango", "G07", 32],
+      ["Panqueca de carne", "G06", 11], ["Filé mignon suíno ao molho roti", "G09", 19],
+      ["Carne desfiada com abóbora", "G10", 27], ["Almôndegas ao sugo com purê", "G08", 1]]},
     {nome: "Tradicionais", peso: "400 g", itens: [
-      ["Feijoada", 32, "G12"], ["Carne moída com legumes", 22, "G14"], ["Lasanha à bolonhesa", 28, "G11"], ["Nhoque à bolonhesa", 14, "G15"],
-      ["Carne assada com batata rústica", 25, "G13"], ["Isca de frango acebolada", 12, "G16"], ["Isca de carne acebolada", 26, "G17"]]},
+      ["Feijoada", "G12", 20], ["Lasanha à bolonhesa", "G11", 12],
+      ["Nhoque à bolonhesa", "G15", 0], ["Carne assada com batata rústica", "G13", 0],
+      ["Carne moída com legumes e batata-doce", "G14", 15], ["Isca de frango acebolada", "G16", 8],
+      ["Isca de carne acebolada", "G17", 0]]},
     {nome: "Linha Fit", peso: "300 g", itens: [
-      ["Fit · Frango desfiado com abóbora", 40, "F01"], ["Fit · Picadinho com arroz integral", 35, "F02"], ["Fit · Escondidinho de frango", 39, "F03"],
-      ["Fit · Almôndegas com arroz integral", 12, "F05"], ["Fit · Carne moída com arroz de açafrão", 40, "F04"]]}
-  ]
+      ["Fit · Frango desfiado com abóbora", "F01", 10], ["Fit · Escondidinho de frango", "F03", 31],
+      ["Fit · Carne moída com arroz de açafrão", "F04", 21]]}
+  ].map(g => ({...g, itens: g.itens.filter(i => i[2] > 0)}))
 };
 
 const brl = v => "R$ " + v.toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const TAM = Object.keys(CONFIG.precos).map(Number).sort((a, b) => a - b);
-const nomeKit = n => n === 1 ? "avulsa" : "Kit " + n;
-
-// Menor preço para q marmitas, combinando kits
-function melhor(q) {
-  const custo = [0], comb = [[]];
-  for (let i = 1; i <= q; i++) {
-    custo[i] = Infinity;
-    for (const t of TAM) if (t <= i && custo[i - t] + CONFIG.precos[t] < custo[i]) {
-      custo[i] = custo[i - t] + CONFIG.precos[t]; comb[i] = comb[i - t].concat(t);
-    }
-  }
-  return {total: custo[q], kits: comb[q]};
-}
-function descreve(kits) {
-  const c = {}; kits.forEach(k => c[k] = (c[k] || 0) + 1);
-  return Object.keys(c).map(Number).sort((a, b) => b - a).map(k => {
-    if (k === 1) return c[k] + (c[k] > 1 ? " avulsas" : " avulsa");
-    return (c[k] > 1 ? c[k] + " × " : "") + "Kit " + k;
-  }).join(" + ");
-}
-
-const qtd = {};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const $ = id => document.getElementById(id);
+const ITENS = CONFIG.grupos.flatMap(g => g.itens.map(([n, f, tot]) => ({n, f, tot})));
+const POR = Object.fromEntries(ITENS.map(i => [i.n, i]));
+const qtd = {};
 
-// Preços
-$("precos").innerHTML = TAM.map(t => {
-  const un = CONFIG.precos[t] / t, eco = CONFIG.precos[1] * t - CONFIG.precos[t];
-  return `<div class="preco" data-t="${t}"><b>${t === 1 ? "1 marmita" : "Kit " + t + " marmitas"}</b><span>${Number.isInteger(CONFIG.precos[t]) ? "R$ " + CONFIG.precos[t] : brl(CONFIG.precos[t])}</span><em>${t === 1 ? "&nbsp;" : brl(un) + " cada"}</em></div>`;
-}).join("");
+$("t-total").textContent = ITENS.reduce((a, i) => a + i.tot, 0);
 
 // Sabores
-$("sabores").innerHTML = CONFIG.grupos.map((g, gi) => {
-  const itens = g.itens.filter(i => i[1] > 0);
-  if (!itens.length) return "";
-  return `<section class="grupo" style="margin-bottom:22px" aria-labelledby="g${gi}">
-    <div class="grupo-cab"><h2 id="g${gi}">${g.nome}</h2><small>porção de ${g.peso}</small></div>
-    <div class="lista">${itens.map(([n, s, f]) => `
-      <div class="item" data-nome="${n}" data-saldo="${s}">
-        <img class="foto" src="img/${f}.jpg" alt="" width="84" height="84" loading="lazy"><span class="nome">${n.replace("Fit · ", "")}${s < 5 ? `<span class="pouco">${s === 1 ? "última" : "últimas " + s}</span>` : ""}</span>
+$("sabores").innerHTML = CONFIG.grupos.map((g, gi) => `<section class="grupo" style="margin-bottom:22px" aria-labelledby="g${gi}">
+    <div class="grupo-cab"><h2 id="g${gi}">${esc(g.nome)}</h2><small>porção de ${esc(g.peso)}</small></div>
+    <div class="lista">${g.itens.map(([n]) => {
+      const it = POR[n], fora = it.tot <= 0;
+      const saldo = fora ? `<span class="esg">Esgotado</span>` :
+        `<span class="saldo${it.tot < 10 ? " pouco" : ""}">${it.tot === 1 ? "Resta 1" : "Restam " + it.tot}</span>`;
+      return `<div class="item${fora ? " esgotado" : ""}" data-nome="${esc(n)}">
+        <img class="foto" src="img/${it.f}.jpg" alt="" width="76" height="76" loading="lazy">
+        <span class="info"><span class="nome">${esc(n.replace("Fit · ", ""))}</span>${saldo}</span>
         <span class="cont">
-          <button type="button" data-d="-1" aria-label="Tirar uma de ${n}" disabled>−</button>
-          <output aria-label="Quantidade de ${n}">0</output>
-          <button type="button" data-d="1" aria-label="Adicionar uma de ${n}">+</button>
+          <button type="button" data-d="-1" aria-label="Tirar uma de ${esc(n)}" disabled>−</button>
+          <output aria-label="Quantidade de ${esc(n)}">0</output>
+          <button type="button" data-d="1" aria-label="Adicionar uma de ${esc(n)}"${fora ? " disabled" : ""}>+</button>
         </span>
-      </div>`).join("")}</div></section>`;
-}).join("");
+      </div>`;
+    }).join("")}</div></section>`).join("");
+
+// Cortesia: 3 a cada 10, do sabor fixo; abaixo do mínimo, do sabor com mais saldo
+function divide(pedido) {
+  const total = Object.values(pedido).reduce((a, b) => a + b, 0);
+  const resto = Object.fromEntries(ITENS.map(i => [i.n, i.tot - (pedido[i.n] || 0)]));
+  const brindes = Math.floor(total / CONFIG.cada) * CONFIG.ganha;
+  const cort = {};
+  for (let i = 0; i < brindes; i++) {
+    const fixos = CONFIG.cortesia.filter(n => resto[n] >= CONFIG.minCortesia);
+    const op = fixos.length ? fixos : ITENS.map(i => i.n).filter(n => resto[n] > 0);
+    if (!op.length) break;
+    const n = op.sort((x, y) => resto[y] - resto[x])[0];
+    resto[n]--;
+    cort[n] = (cort[n] || 0) + 1;
+  }
+  return {total, brindes, pedido, cort};
+}
 
 $("sabores").addEventListener("click", e => {
   const b = e.target.closest("button[data-d]"); if (!b) return;
-  const it = b.closest(".item"), n = it.dataset.nome, max = +it.dataset.saldo;
+  const el = b.closest(".item"), n = el.dataset.nome, max = POR[n].tot;
   qtd[n] = Math.max(0, Math.min(max, (qtd[n] || 0) + +b.dataset.d));
-  it.querySelector("output").textContent = qtd[n];
-  it.querySelector('[data-d="-1"]').disabled = qtd[n] === 0;
-  it.querySelector('[data-d="1"]').disabled = qtd[n] >= max;
-  it.classList.toggle("tem", qtd[n] > 0);
+  el.querySelector("output").textContent = qtd[n];
+  el.querySelector('[data-d="-1"]').disabled = qtd[n] === 0;
+  el.querySelector('[data-d="1"]').disabled = qtd[n] >= max;
+  el.classList.toggle("tem", qtd[n] > 0);
   atualiza();
 });
 
@@ -230,66 +237,80 @@ $("sabores").addEventListener("click", e => {
 const agora = new Date();
 const abertas = CONFIG.entregas.filter(e => new Date(e.limite) > agora);
 $("f-entrega").innerHTML = abertas.length
-  ? abertas.map(e => `<option value="${e.rotulo}">${e.rotulo} (${e.limiteTxt})</option>`).join("")
-  : `<option value="A combinar">A combinar com a Roberta</option>`;
+  ? abertas.map(e => `<option value="${esc(e.rotulo)}">${esc(e.rotulo)} (${esc(e.limiteTxt)})</option>`).join("")
+  : `<option value="A combinar">A combinar pelo WhatsApp</option>`;
 
 // Pix
-$("pix-chave").textContent = CONFIG.pixChave || "Chave Pix a definir";
-$("pix-nome").textContent = CONFIG.pixNome ? "Em nome de " + CONFIG.pixNome + "." : "";
-$("copiar").hidden = !CONFIG.pixChave;
+$("pix-chave").textContent = CONFIG.pixChave;
+$("pix-nome").textContent = CONFIG.pixNome;
+$("atualizado").textContent = CONFIG.saldoEm + " Os sabores mostram quantas restam. Se um sabor acabar antes do seu pedido, avisamos pelo WhatsApp para trocar.";
 $("copiar").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(CONFIG.pixChave); $("copiar").textContent = "Chave copiada"; }
+  try { await navigator.clipboard.writeText(CONFIG.pixCopia); $("copiar").textContent = "Chave copiada"; }
   catch (err) { $("copiar").textContent = "Copie a chave ao lado"; }
   setTimeout(() => $("copiar").textContent = "Copiar chave", 2500);
 });
 
-["f-nome", "f-end", "f-entrega", "f-obs"].forEach(id => $(id).addEventListener("input", atualiza));
+["f-nome", "f-end", "f-entrega", "f-obs"].forEach(id => $(id).addEventListener("input", () => { $(id).classList.remove("erro"); atualiza(); }));
 
+let msg = "";
+function faltando() {
+  const f = [];
+  if (!$("f-nome").value.trim()) f.push(["f-nome", "nome"]);
+  if (!$("f-end").value.trim()) f.push(["f-end", "endereço"]);
+  return f;
+}
+function linhas(obj) {
+  return Object.entries(obj || {}).map(([n, q]) => `• ${q}x ${n}`);
+}
 function atualiza() {
-  const total = Object.values(qtd).reduce((a, b) => a + b, 0);
-  const m = total ? melhor(total) : {total: 0, kits: []};
-  $("r-qtd").textContent = total ? `${total} ${total > 1 ? "marmitas" : "marmita"} · ${descreve(m.kits)}` : "Nenhuma marmita escolhida";
-  $("r-total").textContent = brl(m.total);
-  $("pix-valor").textContent = brl(m.total);
-  document.querySelectorAll(".preco").forEach(p => p.classList.toggle("ativo", m.kits.includes(+p.dataset.t)));
+  const pedido = Object.fromEntries(Object.entries(qtd).filter(([, q]) => q > 0));
+  const d = divide(pedido);
+  const valor = d.total * CONFIG.preco;
+  $("r-qtd").textContent = d.total
+    ? `${d.total} ${d.total > 1 ? "marmitas" : "marmita"}${d.brindes ? ` + ${d.brindes} de cortesia` : ""}`
+    : "Nenhuma marmita escolhida";
+  $("r-total").textContent = brl(valor);
+  $("pix-valor").textContent = brl(valor);
 
-  // Próximo kit
-  let dica = "";
-  if (total) {
-    const prox = TAM.find(t => t > total) || Math.ceil((total + 1) / 10) * 10;
-    const dif = melhor(prox).total - m.total, falta = prox - total;
-    const un = melhor(prox).total / prox;
-    dica = dif <= 0
-      ? `Leve ${prox} por ${brl(melhor(prox).total)}: sai menos do que ${total} avulsas.`
-      : `Com mais ${falta} você fecha ${prox} marmitas por + ${brl(dif)} (${brl(un)} cada).`;
+  const falta = faltando();
+  const el = $("r-dica");
+  if (!d.total) { el.textContent = "Escolha os sabores para montar o pedido."; el.classList.remove("falta"); }
+  else if (falta.length) { el.textContent = "Falta preencher: " + falta.map(f => f[1]).join(" e ") + "."; el.classList.add("falta"); }
+  else {
+    const r = CONFIG.cada - (d.total % CONFIG.cada);
+    el.textContent = r === CONFIG.cada && d.brindes ? `Você ganhou ${d.brindes} de cortesia.` : `Com mais ${r} você ganha mais ${CONFIG.ganha} de cortesia.`;
+    el.classList.remove("falta");
   }
 
-  const falta = [];
-  if (!total) falta.push("escolha os sabores");
-  if (!$("f-nome").value.trim()) falta.push("nome");
-  if (!$("f-end").value.trim()) falta.push("endereço");
-  const ok = falta.length === 0;
-  const el = $("r-dica");
-  if (total && !ok) { el.textContent = "Falta preencher: " + falta.filter(f => f !== "escolha os sabores").join(", ") + "."; el.classList.add("falta"); }
-  else { el.textContent = dica; el.classList.remove("falta"); }
-
-  const a = $("enviar");
-  a.setAttribute("aria-disabled", ok ? "false" : "true");
-  if (ok) {
-    const linhas = Object.entries(qtd).filter(([, q]) => q > 0).map(([n, q]) => `• ${q}x ${n}`);
-    const obs = $("f-obs").value.trim();
-    const txt = ["*PEDIDO FACILITÁ*",
-      `Nome: ${$("f-nome").value.trim()}`,
-      `Endereço: ${$("f-end").value.trim()}`,
-      `Entrega: ${$("f-entrega").value}`, "",
-      `${total} ${total > 1 ? "marmitas" : "marmita"} (${descreve(m.kits)})`, ...linhas, "",
-      `Total: ${brl(m.total)} no Pix`, obs ? `Obs.: ${obs}` : null,
-      "Segue o comprovante do Pix."].filter(l => l !== null).join("\n");
-    a.href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(txt);
-  } else a.href = "#";
+  const ok = d.total > 0 && !falta.length;
+  $("enviar").classList.toggle("apagado", !ok);
+  if (!d.total) { $("enviar").href = "#"; msg = ""; return; }
+  const obs = $("f-obs").value.trim();
+  const blocos = [...linhas(d.pedido), ""];
+  const c = linhas(d.cort);
+  if (c.length) blocos.push("Cortesia do chef:", ...c, "");
+  msg = ["*PEDIDO FACILITÁ*",
+    `Nome: ${$("f-nome").value.trim()}`,
+    `Endereço: ${$("f-end").value.trim()}`,
+    `Entrega: ${$("f-entrega").value}`, "",
+    `${d.total} ${d.total > 1 ? "marmitas" : "marmita"}${d.brindes ? ` + ${d.brindes} de cortesia` : ""}`, "",
+    ...blocos,
+    `Total: ${brl(valor)} no Pix`, obs ? `Obs.: ${obs}` : null,
+    "Segue o comprovante do Pix."].filter(l => l !== null).join("\n");
+  $("enviar").href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
 }
-$("enviar").addEventListener("click", e => { if ($("enviar").getAttribute("aria-disabled") === "true") e.preventDefault(); });
+$("enviar").addEventListener("click", e => {
+  const tem = Object.values(qtd).some(q => q > 0);
+  const falta = faltando();
+  if (!tem || falta.length) {
+    e.preventDefault();
+    if (!tem) { $("sabores").scrollIntoView({behavior: "smooth"}); return; }
+    falta.forEach(f => $(f[0]).classList.add("erro"));
+    $(falta[0][0]).focus();
+  }
+});
 atualiza();
+}
 </script>
 </body>
 </html>
