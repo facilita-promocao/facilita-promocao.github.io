@@ -50,6 +50,7 @@ p{margin:0}
 .bonus{margin:10px 0 0;background:var(--amarelo);color:#2a1d00;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.4}
 .bonus b{font-family:var(--f-titulo)}
 .bonus[hidden]{display:none}
+.nome .peso{font-weight:400;font-size:13px;opacity:.75;white-space:nowrap}
 .oferta{background:var(--roxo);color:var(--sobre-roxo);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
 .oferta .grande{font-family:var(--f-titulo);font-size:44px;font-weight:800;line-height:1;grid-row:span 2}
 .oferta b{font-family:var(--f-titulo);font-size:20px}
@@ -105,7 +106,7 @@ textarea{resize:vertical;min-height:60px}
   <header class="topo">
     <span class="selo">Condição especial enquanto durar o estoque</span>
     <h1>Marmitas Facilitá: leva de fim de ano</h1>
-    <p class="sub">São <strong id="t-total">0</strong> marmitas nesta leva. Comida caseira ultracongelada, <strong>sem conservantes</strong>, em porções individuais, pronta em minutos no micro-ondas.</p>
+    <p class="sub">São <strong id="t-total">0</strong> marmitas nesta leva. Comida caseira ultracongelada, <strong>sem conservantes</strong>, em porções individuais de 300 g ou 400 g, pronta em minutos no micro-ondas.</p>
   </header>
 
   <section class="contagem" id="contagem" aria-label="Prazo dos pedidos" hidden>
@@ -223,7 +224,7 @@ $("sabores").innerHTML = CONFIG.grupos.map((g, gi) => `<section class="grupo" st
         `${selo}<span class="saldo${it.tot < 10 ? " pouco" : ""}">${it.tot === 1 ? "Resta 1" : "Restam " + it.tot}</span>`;
       return `<div class="item${fora ? " esgotado" : ""}" data-nome="${esc(n)}">
         <img class="foto" src="img/${it.f}.jpg" alt="" width="76" height="76" loading="lazy">
-        <span class="info"><span class="nome">${esc(n.replace("Fit · ", ""))}</span>${saldo}</span>
+        <span class="info"><span class="nome">${esc(n.replace("Fit · ", ""))} <span class="peso">${esc(g.peso)}</span></span>${saldo}</span>
         <span class="cont">
           <button type="button" data-d="-1" aria-label="Tirar uma de ${esc(n)}" disabled>−</button>
           <output aria-label="Quantidade de ${esc(n)}">0</output>
