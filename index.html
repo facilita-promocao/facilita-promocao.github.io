@@ -121,11 +121,10 @@ textarea{resize:vertical;min-height:60px}
 
   <section class="oferta" aria-label="Oferta">
     <span class="grande">10+3</span>
-    <b>Leve 13 por R$ 249</b>
+    <b>Leve 13 por R$ 199</b>
     <span>A cada 10 marmitas, mais 3 de cortesia do chef. Entrega grátis no prédio.</span>
-    <span class="economia">Avulsas, as 13 custariam R$ 323,70. No kit você economiza R$ 74,70 e cada uma sai por R$ 19,15.</span>
+    <span class="economia">Avulsas, as 13 custariam R$ 323,70. No kit você economiza R$ 124,70 e cada uma sai por R$ 15,31.</span>
   </section>
-  <p class="bonus" id="bonus" hidden><b>Bônus de abertura:</b> os 10 primeiros kits pagos levam 15 marmitas por R$ 249, com 5 Picadinho de cortesia em vez de 3. Cada uma sai por R$ 16,60. Vale a ordem dos comprovantes do Pix.</p>
   <p class="avulsa">Marmita avulsa: R$ 24,90. Pode pedir qualquer quantidade. Pedidos até segunda, 28/12, às 12h, com entrega na terça, 29/12.</p>
 
   <div id="sabores"></div>
@@ -176,9 +175,10 @@ const CONFIG = {
   pixCopia: "69584995000181",
   pixNome: "No seu banco, o Pix aparece no nome de S L A Food Vila Velha.",
   preco: 24.9,
+  precoKit: 199, // cada 10 marmitas saem por R$ 199 (mais 3 de cortesia); o que passar de 10 é avulsa
   cada: 10, ganha: 3,
   // bônus de abertura: 10 primeiros kits pagos ganham +2 Picadinho por kit. Para desligar: ativo: false
-  bonus: {ativo: true, extra: 2, sabor: "Picadinho de carne"},
+  bonus: {ativo: false, extra: 2, sabor: "Picadinho de carne"},
   saldoEm: "Saldo atualizado em 23/12.",
   entregas: [
     {rotulo: "Terça, 29/12", limite: "2026-12-28T12:00:00-03:00", limiteTxt: "pedidos até segunda, 28/12, 12h"}
@@ -284,7 +284,6 @@ $("f-entrega").innerHTML = abertas.length
   : `<option value="A combinar">A combinar pelo WhatsApp</option>`;
 
 // Pix
-$("bonus").hidden = !CONFIG.bonus.ativo;
 $("pix-chave").textContent = CONFIG.pixChave;
 $("pix-nome").textContent = CONFIG.pixNome;
 $("atualizado").textContent = CONFIG.saldoEm + " Os sabores mostram quantas restam. Se um sabor acabar antes do seu pedido, avisamos pelo WhatsApp para trocar.";
@@ -315,7 +314,8 @@ function bonusTxt(d) {
 function atualiza() {
   const pedido = Object.fromEntries(Object.entries(qtd).filter(([, q]) => q > 0));
   const d = divide(pedido);
-  const valor = d.total * CONFIG.preco;
+  const preco = n => Math.floor(n / CONFIG.cada) * CONFIG.precoKit + (n % CONFIG.cada) * CONFIG.preco;
+  const valor = preco(d.total);
   $("r-qtd").textContent = d.total
     ? `${d.total} ${d.total > 1 ? "marmitas" : "marmita"}${d.brindes ? ` + ${d.brindes} de cortesia` : ""}`
     : "Nenhuma marmita escolhida";
@@ -324,12 +324,14 @@ function atualiza() {
 
   const falta = faltando();
   const el = $("r-dica");
+  const r = CONFIG.cada - (d.total % CONFIG.cada), fechado = d.total + r;
+  const kit = d.total && r !== CONFIG.cada && preco(fechado) <= valor
+    ? `Com mais ${r} você completa ${fechado} e paga ${brl(preco(fechado))} em vez de ${brl(valor)}, e ainda ganha ${Math.floor(fechado / CONFIG.cada) * CONFIG.ganha} de cortesia.` : "";
   if (!d.total) { el.textContent = "Escolha os sabores para montar o pedido."; el.classList.remove("falta"); }
-  else if (falta.length) { el.textContent = "Falta preencher: " + falta.map(f => f[1]).join(" e ") + "."; el.classList.add("falta"); }
+  else if (falta.length) { el.textContent = "Falta preencher: " + falta.map(f => f[1]).join(" e ") + "." + (kit ? " " + kit : ""); el.classList.add("falta"); }
   else {
-    const r = CONFIG.cada - (d.total % CONFIG.cada);
-    el.textContent = (r === CONFIG.cada && d.brindes ? `Você ganhou ${d.brindes} de cortesia.` : `Com mais ${r} você ganha mais ${CONFIG.ganha} de cortesia.`)
-      + (bonusTxt(d) ? ` S${bonusTxt(d).slice(1)}.` : "");
+    el.textContent = kit || ((r === CONFIG.cada && d.brindes ? `Você ganhou ${d.brindes} de cortesia.` : `Com mais ${r} você ganha mais ${CONFIG.ganha} de cortesia.`)
+      + (bonusTxt(d) ? ` S${bonusTxt(d).slice(1)}.` : ""));
     el.classList.remove("falta");
   }
 
